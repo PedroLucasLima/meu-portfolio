@@ -94,3 +94,29 @@
  .hero h1{max-width:100%}
 }
 @media(max-width:560px){.portrait-placeholder{width:190px;right:2vw;bottom:34px}.hero{padding-bottom:235px}}
+
+
+/* Fundo amarelo e enquadramento do personagem no destaque */
+.portrait-placeholder{
+  background:var(--yellow);
+  border:0;
+  border-radius:0;
+  overflow:hidden;
+  isolation:isolate;
+}
+.portrait-image{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center bottom;
+  border:0;
+  border-radius:0;
+  image-rendering:auto;
+}
+@media(max-width:800px){
+  .portrait-placeholder{
+    background:var(--yellow);
+    overflow:hidden;
+  }
+}
