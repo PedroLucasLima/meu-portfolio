@@ -169,3 +169,60 @@
   .hero .portrait-placeholder{width:190px;right:2vw;bottom:30px}
   .hero{padding-bottom:235px}
 }
+
+
+/* Personagem do destaque: imagem transparente, sem moldura circular */
+.hero .portrait-placeholder{
+  position:absolute;
+  z-index:2;
+  right:4vw;
+  top:52%;
+  bottom:auto;
+  width:clamp(280px,36vw,520px);
+  aspect-ratio:3 / 2;
+  height:auto;
+  display:block;
+  padding:0;
+  overflow:visible;
+  isolation:isolate;
+  transform:translateY(-50%);
+  background:transparent;
+  border:0;
+  border-radius:0;
+  text-align:initial;
+}
+.hero .portrait-placeholder::before,
+.hero .portrait-placeholder::after{
+  display:none;
+  content:none;
+}
+.hero .portrait-image{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center bottom;
+  border:0;
+  border-radius:0;
+  image-rendering:auto;
+  transition:transform .25s ease;
+}
+.hero .portrait-placeholder:hover .portrait-image{
+  transform:scale(1.025);
+}
+@media(max-width:800px){
+  .hero .portrait-placeholder{
+    width:min(48vw,270px);
+    right:3vw;
+    top:auto;
+    bottom:34px;
+    transform:none;
+  }
+}
+@media(max-width:560px){
+  .hero .portrait-placeholder{
+    width:min(52vw,220px);
+    right:2vw;
+    bottom:26px;
+  }
+}
