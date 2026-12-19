@@ -17,14 +17,14 @@ const portrait=document.querySelector('.portrait-placeholder');
 if(portrait){
   const image=portrait.querySelector('.portrait-image');
   const directions={
-    right:'./images/pedro-personagem.webp',
-    rightUp:'./images/pedro-direita-alta.webp',
-    rightDown:'./images/pedro-direita-baixa.webp',
-    front:'./images/pedro-frente.webp',
-    down:'./images/pedro-baixo.webp',
-    left:'./images/pedro-esquerda.webp',
-    leftUp:'./images/pedro-esquerda-alta.webp',
-    leftDown:'./images/pedro-esquerda-baixa.webp'
+    right:import.meta.env.BASE_URL+'images/pedro-personagem.webp',
+    rightUp:import.meta.env.BASE_URL+'images/pedro-direita-alta.webp',
+    rightDown:import.meta.env.BASE_URL+'images/pedro-direita-baixa.webp',
+    front:import.meta.env.BASE_URL+'images/pedro-frente.webp',
+    down:import.meta.env.BASE_URL+'images/pedro-baixo.webp',
+    left:import.meta.env.BASE_URL+'images/pedro-esquerda.webp',
+    leftUp:import.meta.env.BASE_URL+'images/pedro-esquerda-alta.webp',
+    leftDown:import.meta.env.BASE_URL+'images/pedro-esquerda-baixa.webp'
   };
   Object.values(directions).forEach(src=>{const preload=new Image();preload.src=src;});
   let currentDirection='right';
