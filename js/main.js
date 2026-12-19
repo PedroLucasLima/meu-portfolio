@@ -16,12 +16,47 @@ if (!reduced) {
 const portrait=document.querySelector('.portrait-placeholder');
 if(portrait){
   const image=portrait.querySelector('.portrait-image');
-  portrait.addEventListener('pointermove',e=>{
-    if(reduced)return;
-    const r=portrait.getBoundingClientRect();
-    const x=(e.clientX-r.left-r.width/2)/(r.width/2);
-    const y=(e.clientY-r.top-r.height/2)/(r.height/2);
-    image.style.transform=`translate(${x*5}px,${y*4}px) rotate(${x*1.5}deg)`;
-  });
-  portrait.addEventListener('pointerleave',()=>{image.style.transform='translate(0,0) rotate(0deg)'});
+  const directions={
+    right:'./images/pedro-personagem.webp',
+    rightUp:'./images/pedro-direita-alta.webp',
+    rightDown:'./images/pedro-direita-baixa.webp',
+    front:'./images/pedro-frente.webp',
+    down:'./images/pedro-baixo.webp',
+    left:'./images/pedro-esquerda.webp',
+    leftUp:'./images/pedro-esquerda-alta.webp',
+    leftDown:'./images/pedro-esquerda-baixa.webp'
+  };
+  Object.values(directions).forEach(src=>{const preload=new Image();preload.src=src;});
+  let currentDirection='right';
+  const setDirection=direction=>{
+    if(direction===currentDirection)return;
+    currentDirection=direction;
+    image.src=directions[direction];
+  };
+  const followPointer=e=>{
+    const rect=portrait.getBoundingClientRect();
+    const dx=e.clientX-(rect.left+rect.width/2);
+    const dy=e.clientY-(rect.top+rect.height/2);
+    const distance=Math.hypot(dx,dy);
+    if(distance<55){setDirection('front');return;}
+    const angle=Math.atan2(dy,dx)*180/Math.PI;
+    let direction;
+    if(angle>=-22.5&&angle<22.5)direction='right';
+    else if(angle>=22.5&&angle<67.5)direction='rightDown';
+    else if(angle>=67.5&&angle<112.5)direction='down';
+    else if(angle>=112.5&&angle<157.5)direction='leftDown';
+    else if(angle>=157.5||angle< -157.5)direction='left';
+    else if(angle>=-157.5&&angle< -112.5)direction='leftUp';
+    else if(angle>=-112.5&&angle< -67.5)direction='front';
+    else direction='rightUp';
+    setDirection(direction);
+    if(!reduced){
+      const x=Math.max(-1,Math.min(1,dx/Math.max(rect.width,1)));
+      const y=Math.max(-1,Math.min(1,dy/Math.max(rect.height,1)));
+      image.style.transform=`translate(${x*3}px,${y*3}px)`;
+    }
+  };
+  window.addEventListener('pointermove',followPointer,{passive:true});
+  window.addEventListener('blur',()=>{setDirection('right');image.style.transform='translate(0,0)'});
+  document.addEventListener('mouseleave',()=>{setDirection('right');image.style.transform='translate(0,0)'});
 }
