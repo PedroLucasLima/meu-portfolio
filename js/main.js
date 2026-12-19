@@ -15,14 +15,13 @@ if (!reduced) {
 }
 const portrait=document.querySelector('.portrait-placeholder');
 if(portrait){
-  const mark=portrait.querySelector('.portrait-mark');
+  const image=portrait.querySelector('.portrait-image');
   portrait.addEventListener('pointermove',e=>{
     if(reduced)return;
     const r=portrait.getBoundingClientRect();
-    const x=(e.clientX-r.left-r.width/2)/r.width;
-    const y=(e.clientY-r.top-r.height/2)/r.height;
-    mark.style.transform=`translate(${x*9}px,${y*9}px)`;
+    const x=(e.clientX-r.left-r.width/2)/(r.width/2);
+    const y=(e.clientY-r.top-r.height/2)/(r.height/2);
+    image.style.transform=`translate(${x*5}px,${y*4}px) rotate(${x*1.5}deg)`;
   });
-  portrait.addEventListener('pointerleave',()=>{mark.style.transform='translate(0,0)'});
+  portrait.addEventListener('pointerleave',()=>{image.style.transform='translate(0,0) rotate(0deg)'});
 }
-// O rastreamento facial será conectado quando os frames do retrato estiverem prontos.
