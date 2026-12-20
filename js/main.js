@@ -65,7 +65,8 @@ if(portrait){
     if(!reduced){
       const x=Math.max(-1,Math.min(1,dx/Math.max(rect.width,1)));
       const y=Math.max(-1,Math.min(1,dy/Math.max(rect.height,1)));
-      image.style.setProperty('--portrait-x',`${x*3}px`);\n      image.style.setProperty('--portrait-y',`${y*3}px`);
+      image.style.setProperty('--portrait-x',`${x*3}px`);
+      image.style.setProperty('--portrait-y',`${y*3}px`);
     }
   };
   window.addEventListener('pointermove',followPointer,{passive:true});
