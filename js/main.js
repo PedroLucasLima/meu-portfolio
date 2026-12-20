@@ -28,10 +28,22 @@ if(portrait){
   };
   Object.values(directions).forEach(src=>{const preload=new Image();preload.src=src;});
   let currentDirection='right';
+  let swapTimer;
   const setDirection=direction=>{
     if(direction===currentDirection)return;
     currentDirection=direction;
-    image.src=directions[direction];
+    window.clearTimeout(swapTimer);
+    image.style.opacity='0';
+    swapTimer=window.setTimeout(()=>{
+      image.src=directions[direction];
+      image.onload=()=>{image.style.opacity='1';};
+      if(image.complete)image.style.opacity='1';
+    },90);
+  };
+  const resetPortrait=()=>{
+    setDirection('right');
+    image.style.setProperty('--portrait-x','0px');
+    image.style.setProperty('--portrait-y','0px');
   };
   const followPointer=e=>{
     const rect=portrait.getBoundingClientRect();
@@ -53,10 +65,10 @@ if(portrait){
     if(!reduced){
       const x=Math.max(-1,Math.min(1,dx/Math.max(rect.width,1)));
       const y=Math.max(-1,Math.min(1,dy/Math.max(rect.height,1)));
-      image.style.transform=`translate(${x*3}px,${y*3}px)`;
+      image.style.setProperty('--portrait-x',`${x*3}px`);\n      image.style.setProperty('--portrait-y',`${y*3}px`);
     }
   };
   window.addEventListener('pointermove',followPointer,{passive:true});
-  window.addEventListener('blur',()=>{setDirection('right');image.style.transform='translate(0,0)'});
-  document.addEventListener('mouseleave',()=>{setDirection('right');image.style.transform='translate(0,0)'});
+  window.addEventListener('blur',resetPortrait);
+  document.addEventListener('mouseleave',resetPortrait);
 }
