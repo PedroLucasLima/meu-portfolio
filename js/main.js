@@ -24,9 +24,7 @@ if(portrait){
     front:base+'pedro-frente.webp',
     down:base+'pedro-baixo.webp',
     left:base+'pedro-esquerda.webp',
-    // A imagem esquerda-alta no repositório está inválida; usa a imagem esquerda
-    // como alternativa segura até o arquivo correto ser publicado.
-    leftUp:base+'pedro-esquerda.webp',
+    leftUp:base+'pedro-esquerda-alta.webp.png',
     leftDown:base+'pedro-esquerda-baixa.webp'
   };
 
