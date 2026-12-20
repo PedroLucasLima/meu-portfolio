@@ -22,7 +22,7 @@ if(portrait){
     rightUp:base+'pedro-direita-alta.webp',
     rightDown:base+'pedro-direita-baixa.webp',
     front:base+'pedro-frente.webp',
-    up:base+'pedro-alto.webp',
+    up:base+'pedro-alto.png',
     down:base+'pedro-baixo.webp',
     left:base+'pedro-esquerda.webp',
     leftUp:base+'pedro-esquerda-alta.webp.png',
