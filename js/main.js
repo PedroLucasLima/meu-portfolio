@@ -28,8 +28,9 @@ if(portrait){
     leftDown:base+'pedro-esquerda-baixa.webp'
   };
 
-  // Carrega e decodifica cada direção antes de trocar a imagem visível.
-  // Se algum arquivo falhar, a imagem atual permanece na tela.
+  // Normaliza o conteúdo visível de cada arquivo em uma tela quadrada comum.
+  // Assim, transparências/margens diferentes não fazem o personagem parecer
+  // maior, menor ou deslocado quando a direção muda.
   const imageCache=new Map();
   const preload=src=>{
     if(!imageCache.has(src)){
@@ -38,14 +39,47 @@ if(portrait){
         candidate.onload=async()=>{
           try{
             if(candidate.decode) await candidate.decode();
-            resolve(src);
+            const width=candidate.naturalWidth;
+            const height=candidate.naturalHeight;
+            const sourceCanvas=document.createElement('canvas');
+            sourceCanvas.width=width;
+            sourceCanvas.height=height;
+            const sourceContext=sourceCanvas.getContext('2d',{willReadFrequently:true});
+            sourceContext.drawImage(candidate,0,0);
+            const pixels=sourceContext.getImageData(0,0,width,height).data;
+            let minX=width,minY=height,maxX=-1,maxY=-1;
+            for(let y=0;y<height;y++){
+              for(let x=0;x<width;x++){
+                if(pixels[(y*width+x)*4+3]>24){
+                  if(x<minX)minX=x;
+                  if(x>maxX)maxX=x;
+                  if(y<minY)minY=y;
+                  if(y>maxY)maxY=y;
+                }
+              }
+            }
+            if(maxX<minX||maxY<minY){resolve(src);return;}
+            const boxWidth=maxX-minX+1;
+            const boxHeight=maxY-minY+1;
+            const canvasSize=Math.max(width,height);
+            const targetSize=canvasSize*.84;
+            const scale=targetSize/Math.max(boxWidth,boxHeight);
+            const output=document.createElement('canvas');
+            output.width=canvasSize;
+            output.height=canvasSize;
+            const context=output.getContext('2d');
+            const drawWidth=width*scale;
+            const drawHeight=height*scale;
+            const drawX=(canvasSize-boxWidth*scale)/2-minX*scale;
+            const drawY=(canvasSize-boxHeight*scale)/2-minY*scale;
+            context.drawImage(candidate,drawX,drawY,drawWidth,drawHeight);
+            resolve(output.toDataURL('image/png'));
           }catch(error){reject(error);}
         };
         candidate.onerror=()=>reject(new Error('Não foi possível carregar '+src));
         candidate.src=src;
         if(candidate.complete&&candidate.naturalWidth>0){
-          if(candidate.decode) candidate.decode().then(()=>resolve(src)).catch(reject);
-          else resolve(src);
+          candidate.onload();
         }
       }));
     }
@@ -54,6 +88,7 @@ if(portrait){
   Object.values(directions).forEach(src=>{preload(src).catch(()=>{});});
 
   let currentDirection='right';
+  preload(directions.right).then(normalized=>{if(currentDirection==='right')image.src=normalized;}).catch(()=>{});
   let requestId=0;
   const setDirection=direction=>{
     if(direction===currentDirection)return;
