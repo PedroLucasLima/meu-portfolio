@@ -128,8 +128,10 @@ if(portrait){
   };
   const resetPortrait=()=>{
     setDirection('right');
-    image.style.setProperty('--portrait-x','0px');
-    image.style.setProperty('--portrait-y','0px');
+    [activeImage,inactiveImage].forEach(layer=>{
+      layer.style.setProperty('--portrait-x','0px');
+      layer.style.setProperty('--portrait-y','0px');
+    });
   };
   const followPointer=e=>{
     const rect=portrait.getBoundingClientRect();
