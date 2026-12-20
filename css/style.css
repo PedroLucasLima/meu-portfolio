@@ -335,3 +335,15 @@
     bottom:26px;
   }
 }
+
+
+/* Corrige o foco vertical do retrato: mostra rosto completo, barba,
+   boca, queixo e parte do pescoço sem cortar o topo do cabelo. */
+.hero .portrait-image{
+  left:-20%;
+  top:-18%;
+  width:140%;
+  height:140%;
+  object-fit:contain;
+  object-position:center;
+}
