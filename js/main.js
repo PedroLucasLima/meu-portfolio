@@ -22,6 +22,7 @@ if(portrait){
     rightUp:base+'pedro-direita-alta.webp',
     rightDown:base+'pedro-direita-baixa.webp',
     front:base+'pedro-frente.webp',
+    up:base+'pedro-alto.webp',
     down:base+'pedro-baixo.webp',
     left:base+'pedro-esquerda.webp',
     leftUp:base+'pedro-esquerda-alta.webp.png',
@@ -147,7 +148,7 @@ if(portrait){
     else if(angle>=112.5&&angle<157.5)direction='leftDown';
     else if(angle>=157.5||angle< -157.5)direction='left';
     else if(angle>=-157.5&&angle< -112.5)direction='leftUp';
-    else if(angle>=-112.5&&angle< -67.5)direction='front';
+    else if(angle>=-112.5&&angle< -67.5)direction='up';
     else direction='rightUp';
     setDirection(direction);
     if(!reduced){
