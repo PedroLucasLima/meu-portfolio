@@ -297,3 +297,41 @@
 .hero .portrait-placeholder:hover .portrait-image{
   transform:translate(var(--portrait-x,0px),var(--portrait-y,0px));
 }
+
+
+/* Enquadramento final do avatar: círculo menor e foco no rosto e pescoço.
+   O recorte circular também elimina qualquer borda reta das imagens diagonais. */
+.hero .portrait-placeholder{
+  width:clamp(195px,24vw,315px);
+  aspect-ratio:1 / 1;
+  overflow:hidden;
+  border-radius:50%;
+  clip-path:circle(50%);
+}
+.hero .portrait-image{
+  position:absolute;
+  left:-40%;
+  top:8%;
+  width:180%;
+  height:180%;
+  max-width:none;
+  object-fit:contain;
+  object-position:center;
+  border-radius:0;
+  transform:translate(var(--portrait-x,0px),var(--portrait-y,0px));
+}
+.hero .portrait-placeholder:hover .portrait-image{
+  transform:translate(var(--portrait-x,0px),var(--portrait-y,0px));
+}
+@media(max-width:800px){
+  .hero .portrait-placeholder{
+    width:clamp(165px,34vw,230px);
+  }
+}
+@media(max-width:560px){
+  .hero .portrait-placeholder{
+    width:170px;
+    right:2vw;
+    bottom:26px;
+  }
+}
