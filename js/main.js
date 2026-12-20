@@ -16,29 +16,58 @@ if (!reduced) {
 const portrait=document.querySelector('.portrait-placeholder');
 if(portrait){
   const image=portrait.querySelector('.portrait-image');
+  const base=import.meta.env.BASE_URL+'images/';
   const directions={
-    right:import.meta.env.BASE_URL+'images/pedro-personagem.webp',
-    rightUp:import.meta.env.BASE_URL+'images/pedro-direita-alta.webp',
-    rightDown:import.meta.env.BASE_URL+'images/pedro-direita-baixa.webp',
-    front:import.meta.env.BASE_URL+'images/pedro-frente.webp',
-    down:import.meta.env.BASE_URL+'images/pedro-baixo.webp',
-    left:import.meta.env.BASE_URL+'images/pedro-esquerda.webp',
-    leftUp:import.meta.env.BASE_URL+'images/pedro-esquerda-alta.webp',
-    leftDown:import.meta.env.BASE_URL+'images/pedro-esquerda-baixa.webp'
+    right:base+'pedro-personagem.webp',
+    rightUp:base+'pedro-direita-alta.webp',
+    rightDown:base+'pedro-direita-baixa.webp',
+    front:base+'pedro-frente.webp',
+    down:base+'pedro-baixo.webp',
+    left:base+'pedro-esquerda.webp',
+    // A imagem esquerda-alta no repositório está inválida; usa a imagem esquerda
+    // como alternativa segura até o arquivo correto ser publicado.
+    leftUp:base+'pedro-esquerda.webp',
+    leftDown:base+'pedro-esquerda-baixa.webp'
   };
-  Object.values(directions).forEach(src=>{const preload=new Image();preload.src=src;});
+
+  // Carrega e decodifica cada direção antes de trocar a imagem visível.
+  // Se algum arquivo falhar, a imagem atual permanece na tela.
+  const imageCache=new Map();
+  const preload=src=>{
+    if(!imageCache.has(src)){
+      imageCache.set(src,new Promise((resolve,reject)=>{
+        const candidate=new Image();
+        candidate.onload=async()=>{
+          try{
+            if(candidate.decode) await candidate.decode();
+            resolve(src);
+          }catch(error){reject(error);}
+        };
+        candidate.onerror=()=>reject(new Error('Não foi possível carregar '+src));
+        candidate.src=src;
+        if(candidate.complete&&candidate.naturalWidth>0){
+          if(candidate.decode) candidate.decode().then(()=>resolve(src)).catch(reject);
+          else resolve(src);
+        }
+      }));
+    }
+    return imageCache.get(src);
+  };
+  Object.values(directions).forEach(src=>{preload(src).catch(()=>{});});
+
   let currentDirection='right';
-  let swapTimer;
+  let requestId=0;
   const setDirection=direction=>{
     if(direction===currentDirection)return;
-    currentDirection=direction;
-    window.clearTimeout(swapTimer);
-    image.style.opacity='0';
-    swapTimer=window.setTimeout(()=>{
-      image.src=directions[direction];
-      image.onload=()=>{image.style.opacity='1';};
-      if(image.complete)image.style.opacity='1';
-    },90);
+    const id=++requestId;
+    const src=directions[direction];
+    preload(src).then(()=>{
+      if(id!==requestId)return;
+      image.src=src;
+      currentDirection=direction;
+    }).catch(()=>{
+      // Mantém a última imagem válida; nunca esconde o personagem.
+    });
   };
   const resetPortrait=()=>{
     setDirection('right');
