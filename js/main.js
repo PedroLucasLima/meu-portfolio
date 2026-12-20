@@ -94,9 +94,9 @@ if(portrait){
     if(direction===currentDirection)return;
     const id=++requestId;
     const src=directions[direction];
-    preload(src).then(()=>{
+    preload(src).then(normalized=>{
       if(id!==requestId)return;
-      image.src=src;
+      image.src=normalized;
       currentDirection=direction;
     }).catch(()=>{
       // Mantém a última imagem válida; nunca esconde o personagem.
