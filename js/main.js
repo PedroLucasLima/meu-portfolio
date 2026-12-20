@@ -87,17 +87,41 @@ if(portrait){
   };
   Object.values(directions).forEach(src=>{preload(src).catch(()=>{});});
 
+  // Duas camadas permitem uma transição gradual entre as direções,
+  // sem esconder o personagem enquanto a próxima imagem é preparada.
+  const nextImage=document.createElement('img');
+  nextImage.className='portrait-image portrait-image-layer';
+  nextImage.alt='';
+  nextImage.setAttribute('aria-hidden','true');
+  nextImage.style.opacity='0';
+  nextImage.style.pointerEvents='none';
+  nextImage.style.transition=reduced?'none':'opacity 180ms ease, transform 220ms ease-out';
+  image.style.opacity='1';
+  image.style.transition=reduced?'none':'opacity 180ms ease, transform 220ms ease-out';
+  portrait.appendChild(nextImage);
+
+  let activeImage=image;
+  let inactiveImage=nextImage;
   let currentDirection='right';
-  preload(directions.right).then(normalized=>{if(currentDirection==='right')image.src=normalized;}).catch(()=>{});
+  preload(directions.right).then(normalized=>{
+    if(currentDirection==='right')activeImage.src=normalized;
+  }).catch(()=>{});
   let requestId=0;
   const setDirection=direction=>{
     if(direction===currentDirection)return;
     const id=++requestId;
-    const src=directions[direction];
-    preload(src).then(normalized=>{
+    preload(directions[direction]).then(normalized=>{
       if(id!==requestId)return;
-      image.src=normalized;
-      currentDirection=direction;
+      inactiveImage.src=normalized;
+      requestAnimationFrame(()=>{
+        if(id!==requestId)return;
+        inactiveImage.style.opacity='1';
+        activeImage.style.opacity='0';
+        const previous=activeImage;
+        activeImage=inactiveImage;
+        inactiveImage=previous;
+        currentDirection=direction;
+      });
     }).catch(()=>{
       // Mantém a última imagem válida; nunca esconde o personagem.
     });
@@ -127,8 +151,12 @@ if(portrait){
     if(!reduced){
       const x=Math.max(-1,Math.min(1,dx/Math.max(rect.width,1)));
       const y=Math.max(-1,Math.min(1,dy/Math.max(rect.height,1)));
-      image.style.setProperty('--portrait-x',`${x*3}px`);
-      image.style.setProperty('--portrait-y',`${y*3}px`);
+      const offsetX=`${x*3}px`;
+      const offsetY=`${y*3}px`;
+      activeImage.style.setProperty('--portrait-x',offsetX);
+      activeImage.style.setProperty('--portrait-y',offsetY);
+      inactiveImage.style.setProperty('--portrait-x',offsetX);
+      inactiveImage.style.setProperty('--portrait-y',offsetY);
     }
   };
   window.addEventListener('pointermove',followPointer,{passive:true});
