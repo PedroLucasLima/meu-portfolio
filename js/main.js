@@ -21,8 +21,8 @@ if(hero&&video){
   const progressBar=document.querySelector('#timelineProgress');
   const directionLabel=document.querySelector('#timelineDirection');
   const errorMessage=document.querySelector('#videoError');
-  const frameRate=24;
-  const totalFrames=240;
+  const frameRate=60;
+  const totalFrames=600;
   let targetFrame=0;
   let lastAppliedFrame=-1;
   let rafId=0;
