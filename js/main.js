@@ -59,7 +59,7 @@ if(hero&&video){
   function setFromPointer(event){
     const bounds=hero.getBoundingClientRect();
     const horizontal=Math.max(0,Math.min(1,(event.clientX-bounds.left)/bounds.width));
-    targetFrame=Math.round(horizontal*(totalFrames-1));
+    targetFrame=Math.round((1-horizontal)*(totalFrames-1));
     if(!rafId)rafId=requestAnimationFrame(renderFrame);
   }
   hero.addEventListener('pointermove',setFromPointer,{passive:true});
